@@ -1,0 +1,803 @@
+---
+title: "Bayesian Linear Regression"
+subtitle: "Group 6 | Bayesian Buds "
+author: "Maya Datoc, Nathan Dunford, Abderrahman Mouslik, Angel Ochieng, Syon Ravala, and Lyat Tedla"
+fontsize: 10pt
+classoption: "aspectratio=169"
+output: 
+  beamer_presentation: 
+    fonttheme: professionalfonts
+    highlight: kate
+    theme: Rochester
+header-includes:
+- \definecolor{VTmaroon}{HTML}{861F41}
+- \usecolortheme[named=VTmaroon]{structure}
+---
+
+```{r setup, include=FALSE}
+library(knitr)
+knitr::opts_chunk$set(echo = FALSE, comment = NA)
+library(ggplot2)
+
+source("Project_2_CMDA4654_Function.R")
+
+def.chunk.hook  <- knitr::knit_hooks$get("chunk")
+knitr::knit_hooks$set(chunk = function(x, options) {
+  x <- def.chunk.hook(x, options)
+  paste0("\n \\", "footnotesize","\n\n", x, "\n\n \\normalsize")
+})
+
+set.seed(42)
+
+```
+
+
+# Linear Regression
+
+- Linear regression is used to quantify the relationship between two or more variables.
+
+- The goal of linear regression is to fit a straight line that best represents the relationship between the input and output variables. 
+
+- Real data is essentially messy and Linear regression makes several assumptions that are not necessarily based on truth but convenience.
+
+
+# Linear Regression Model
+
+- The linear regression model is defined by : \( Y=\beta_{0}+\beta_{1} X+\varepsilon \)
+
+- The model explains the response variable as a function of the regressors, plus a random error term to account for individual differences 
+
+- The key is identifying which variable you want to predict (Y) and which variable you believe explains it (X).
+
+
+# How Classical Regression Works?
+
+- Classical regression, estimates the unknown parameters B by using a method called Ordinary Least Squares (OLS).
+
+- OLS works by finding the values of B that minimize the sum of squared differences between the actual observed values and the predicted values from real data.
+
+- OLS then finds the line that is as close as possible to all the data points and if the errors are normally distributed OLS is proven to be the Best Linear Unbiased Estimator(BLUE).
+
+
+# Estimating \( \beta \)
+
+- One way of estimating ( \( \beta_{0}, \beta_{1} \) ) is by minimizing the residual sum of squares:
+\[
+R S S\left(\beta_{0}, \beta_{1}\right)=\sum_{i=1}^{n}\left(Y_{i}-\beta_{0}-\beta_{1} X_{i}\right)^2
+\]
+- Look for estimates such that:
+\[
+\left(\hat{\beta}_{0}, \hat{\beta}_{1}\right)=\arg \min _{\left(\beta_{0}, \beta_{1}\right) \in \mathbb{R}^{2}} R S S\left(\beta_{0}, \beta_{1}\right)
+\]
+- It can be seen that the minimizers of the RSS are:
+\[
+\hat{\beta}_{0}=\bar{Y}-\hat{\beta}_{1} \bar{X}, \quad \hat{\beta}_{1}=\frac{s_{x y}}{s_{x}^{2}}
+\]
+- Where \( \bar{X}, s_{x y}, s_{x}^{2} \) are the sample mean of \( Y \), covariance between \( X \) and \( Y \), and variance of \( X \) respectively
+
+
+# Limitations
+
+- Linear regression is limited to linear relationships examining dependent and independent variables 
+
+- Linear regression is sensitive to outliers. 
+
+- There is also no direct way to express uncertainty 
+
+- If the model is too complex, it can capture random noise which leads to overfitting . This would lead to patterns based on noise and not the true data. 
+
+
+# Why do we need Bayesian Methods?
+
+- Bayesian regression uses prior knowledge about the data allowing for more accurate predictions.
+
+- It takes into account uncertainty providing more accurate estimates.
+
+- Instead of one single number for B, we get a range of plausible values with probabilities attached which can be easier to interpret.
+
+- It leverages knowledge including when data is complex to perform well. 
+
+
+# What is Bayesian Thinking?
+
+Bayesian thinking is a way to learn from data by updating our beliefs.
+
+- We begin with an original belief about an unknown quantity  
+- We collect data or evidence  
+- We update our belief based on what we observe  
+
+It is a framework for combining prior knowledge with observed evidence.
+
+
+# How Bayesian Thinking Works
+
+Bayesian thinking follows a simple process:
+
+1. Start with a belief  
+2. Observe data  
+3. Update the belief  
+
+Learning = updating beliefs using evidence.
+
+
+# Prior (Initial Belief)
+
+The prior represents what we believe before seeing any data.
+
+- Based on past knowledge or assumptions  
+- Can be strong or weak  
+- Serves as the starting point  
+
+Example: Before seeing reviews, we may expect a movie to be mediocre.
+
+
+# Likelihood (Evidence)
+
+The likelihood describes how likely the observed data is.
+
+- Comes from the data  
+- Tells us what the evidence supports  
+- Helps evaluate different possibilities  
+
+Example: strong positive reviews suggest higher quality is more likely.
+
+
+# Posterior (Updated Belief)
+
+The posterior is our updated belief after seeing the data.
+
+- Combines prior belief and observed evidence  
+- Reflects what we now think is most reasonable  
+
+This is the main quantity of interest in Bayesian analysis.
+
+
+# Bayesian Updating
+
+\[
+\text{Posterior} \propto \text{Likelihood} \times \text{Prior}
+\]
+\[
+P(\beta \mid y,X)
+\propto
+P(y \mid X,\beta)P(\beta)
+\]
+
+This formula tells us how to update our beliefs.
+
+- Prior = what we believed before  
+- Likelihood = what the data tells us  
+- Posterior = updated belief  
+
+
+# Bayesian vs Traditional Statistics
+
+**Traditional (Frequentist):**
+- Parameters are fixed but unknown  
+- Data is random  
+- Focus: point estimates and confidence intervals  
+
+**Bayesian:**
+- Parameters are treated as random  
+- Prior beliefs are included  
+- Output is a distribution (posterior)  
+
+Bayesian methods update beliefs, while traditional methods rely only on data.
+
+
+# Intuition (Movie Example)
+
+How do we decide if a movie is worth watching?
+
+- Prior: before release, we form an expectation (trailer, cast, director)  
+- Data: we observe reviews, ratings, and audience reactions  
+- Posterior: we update our belief about the movie’s quality  
+
+
+# Frequentist Linear Regression
+
+\[
+y=X\beta+\epsilon
+\]
+
+\[
+\epsilon\sim N(0,\sigma^2I)
+\]
+
+Likelihood:
+
+\[
+y|X,\beta,\sigma^2 \sim N(X\beta,\sigma^2I)
+\]
+
+Assumptions:
+
+- Linear relationship  
+- Independent observations  
+- Constant variance  
+- Normal residuals
+
+---
+
+# Bayes Rule and Likelihood
+
+\small
+
+General Bayes Theorem:
+
+\[
+P(A|B)=\frac{P(B|A)P(A)}{P(B)}
+\]
+
+Substituting regression variables:
+
+
+\[
+P(\beta|y,X)
+=
+\frac{P(y|X,\beta)P(\beta)}
+{P(y|X)}
+\]
+
+Bayes Theorem for Linear Regression:
+
+\[
+P(\beta|y,X)
+\propto
+P(y|X,\beta)P(\beta)
+\]
+
+\[
+\text{Posterior}\propto\text{Likelihood}\times\text{Prior}
+\]
+
+**Prior is combined with observed data through the likelihood to form the posterior.**
+
+\normalsize
+
+---
+
+# Choosing a Prior
+
+**Treat the coefficients as random variables**:
+
+\[
+\beta \sim N(0,\tau^2I)
+\]
+
+- \(\tau^2\) controls shrinkage
+
+Small \(\tau^2\): strong prior, stronger regularization
+
+Large \(\tau^2\): weak prior, approaches least squares estimator
+
+\[
+\tau^2=\text{prior uncertainty}
+\]
+
+---
+
+# The Conjugate Bayesian Linear Regression Model
+
+\begin{columns}
+
+\column{0.48\textwidth}
+
+\textbf{Model Specification}
+
+Likelihood:
+
+\[
+y|X,\beta,\sigma^2
+\sim
+N(X\beta,\sigma^2I)
+\]
+
+Prior:
+
+\[
+\beta
+\sim
+N(0,\tau^2I)
+\]
+
+Posterior:
+
+\[
+\beta|X,y
+\sim
+N(\mu_{post},\Sigma_{post})
+\]
+
+\column{0.52\textwidth}
+
+\textbf{Closed-Form Posterior}
+
+Covariance:
+
+\[
+\Sigma_{post}
+=
+\left(
+\frac1{\sigma^2}X^TX
++
+\frac1{\tau^2}I
+\right)^{-1}
+\]
+
+Mean:
+
+\[
+\mu_{post}
+=
+\Sigma_{post}
+\left(
+\frac1{\sigma^2}X^Ty
+\right)
+\]
+
+Outputs:
+
+\begin{itemize}
+\item Coefficient estimates
+\item Uncertainty quantification
+\item Credible intervals
+\end{itemize}
+
+\end{columns}
+---
+
+# Deriving the Posterior
+
+\scriptsize
+
+Posterior:
+
+\[
+p(\beta|y,X)
+\propto
+\exp\left(
+-\frac12
+\left[
+\frac1{\sigma^2}(y-X\beta)^T(y-X\beta)
++
+\frac1{\tau^2}\beta^T\beta
+\right]
+\right)
+\]
+
+Focusing on the quadratic form in the exponent:
+
+\[
+\frac1{\sigma^2}(y-X\beta)^T(y-X\beta)
++
+\frac1{\tau^2}\beta^T\beta
+\]
+
+Expand:
+
+\[
+(y-X\beta)^T(y-X\beta)
+=
+y^Ty
+-2\beta^TX^Ty
++\beta^TX^TX\beta
+\]
+
+Collect terms in \(\beta\):
+
+\[
+\beta^T
+\left(
+\frac1{\sigma^2}X^TX
++
+\frac1{\tau^2}I
+\right)\beta
+-
+2
+\left(
+\frac1{\sigma^2}X^Ty
+\right)^T\beta
++c
+\]
+
+\normalsize
+
+# Posterior Distributions of Coefficients
+
+In classical regression, each coefficient $\hat{\beta}_j$ is a **single number**.
+
+In Bayesian regression, each $\beta_j$ has a **full distribution** called the posterior.
+
+- The posterior answers: *"Given the data, what are the plausible values of $\beta_j$?"*
+- The posterior is **Normal** under conjugate priors (as in our `bayes_lm()`)
+- Centered at the **posterior mean** — our best estimate
+- Width reflects **uncertainty** — narrow means certain, wide means uncertain
+
+A narrow posterior $\Rightarrow$ high certainty. A wide posterior $\Rightarrow$ high uncertainty.
+Classical regression gives you none of this picture.
+
+
+# Visualizing the Posterior
+
+```{r posterior-plot, fig.height=3.5, fig.width=9}
+x <- seq(-2, 4, length.out = 500)
+df <- data.frame(
+  x       = rep(x, 2),
+  density = c(dnorm(x, mean = 1.2, sd = 0.25),
+              dnorm(x, mean = 1.2, sd = 0.85)),
+  Type    = rep(c("Narrow (certain)", "Wide (uncertain)"), each = 500)
+)
+ggplot(df, aes(x = x, y = density, color = Type, fill = Type)) +
+  geom_line(linewidth = 1.2) +
+  geom_area(alpha = 0.15) +
+  geom_vline(xintercept = 1.2, linetype = "dashed", color = "gray40") +
+  scale_color_manual(values = c("#2E7D32", "#861F41")) +
+  scale_fill_manual(values  = c("#2E7D32", "#861F41")) +
+  labs(title = "Posterior Distribution of a Coefficient",
+       x = expression(beta[j]), y = "Density",
+       color = NULL, fill = NULL) +
+  theme_minimal(base_size = 13) +
+  theme(legend.position = "bottom")
+```
+
+
+# Credible Intervals vs. Confidence Intervals
+
+`bayes_lm()` returns 95% credible intervals for every coefficient.
+
+**Bayesian Credible Interval:**
+
+- "There is a 95% probability that $\beta_j$ lies in this interval"
+- A direct probability statement about the parameter itself
+
+**Frequentist Confidence Interval:**
+
+- "If we repeated this experiment 100 times, 95 of those intervals would contain the true $\beta_j$"
+- NOT a probability statement about this specific interval
+
+Credible intervals directly answer the question we actually care about.
+
+
+# Visualizing the 95% Credible Interval
+
+```{r ci-plot, fig.height=3.5, fig.width=9}
+x    <- seq(-1, 3.5, length.out = 1000)
+post <- dnorm(x, mean = 1.2, sd = 0.5)
+lo   <- qnorm(0.025, 1.2, 0.5)
+hi   <- qnorm(0.975, 1.2, 0.5)
+df_shade <- data.frame(x = x[x >= lo & x <= hi],
+                       y = post[x >= lo & x <= hi])
+ggplot() +
+  geom_line(aes(x = x, y = post), color = "#2E7D32", linewidth = 1.3) +
+  geom_ribbon(data = df_shade, aes(x = x, ymin = 0, ymax = y),
+              fill = "#2E7D32", alpha = 0.3) +
+  geom_vline(xintercept = lo,  linetype = "dashed", color = "#861F41") +
+  geom_vline(xintercept = hi,  linetype = "dashed", color = "#861F41") +
+  geom_vline(xintercept = 1.2, linetype = "solid",  color = "gray30") +
+  annotate("text", x = lo - 0.2, y = 0.5, label = "Lower 2.5%",  size = 3, color = "#861F41") +
+  annotate("text", x = hi + 0.2, y = 0.5, label = "Upper 97.5%", size = 3, color = "#861F41") +
+  annotate("text", x = 1.2,      y = 0.3, label = "95% Credible Interval",
+           size = 3.5, color = "#2E7D32", fontface = "bold") +
+  labs(title = "95% Credible Interval on the Posterior",
+       x = expression(beta[j]), y = "Density") +
+  theme_minimal(base_size = 13)
+```
+
+
+# Prediction Uncertainty
+
+Classical regression gives you a predicted value $\hat{y}$.
+Bayesian regression gives you a **full predictive distribution**.
+
+Two sources of uncertainty:
+
+1. **Parameter uncertainty** — we are not 100% sure of the true $\beta$ values
+2. **Irreducible noise** — even with perfect $\beta$, observations vary ($\sigma^2$)
+
+The predictive distribution naturally widens when:
+
+- You have less data
+- You predict far outside the range of your training data
+- The prior and data are in conflict
+
+You get honest uncertainty on every prediction, not just a point estimate
+that hides how much you don't know.
+
+
+# Classical vs. Bayesian: Side by Side
+
+| Feature | Classical (OLS) | Bayesian |
+|---|---|---|
+| Coefficients | Point estimate $\hat{\beta}$ | Full posterior distribution |
+| Uncertainty | Standard errors | Posterior variance |
+| Intervals | Confidence interval | Credible interval |
+| Interpretation | Indirect (repeated sampling) | Direct probability statement |
+| Prior knowledge | Not used | Encoded in prior |
+| Small samples | Can be unstable | Stabilized by prior |
+| Overfitting | Needs separate fix | Prior regularizes |
+| Speed | Very fast | Moderate to slow |
+
+
+# Key Takeaways
+
+1. **Posterior distributions** replace point estimates, showing the full uncertainty of each $\beta_j$
+
+2. **Credible intervals** are more intuitive, a direct 95% probability statement about where the parameter lives
+
+3. **Prediction uncertainty** is honest, both parameter uncertainty and noise are accounted for
+
+4. **Use Bayesian regression** when you have small samples, prior knowledge, or need to communicate uncertainty carefully
+
+5. **The prior is a feature** — it regularizes estimates and encodes real-world knowledge that classical regression ignores
+
+*With this foundation, we are ready to see `bayes_lm()` in action on real data! The function assumes conjugate bayseian linear regression. *
+
+
+
+# Example 1: mtcars
+
+We use the `mtcars` dataset to illustrate how the method works.
+
+- Response variable: **`mpg`**
+- Predictor variable: **`wt`**
+
+We study how miles per gallon changes as car weight changes.
+
+
+# Bayesian Model Setup
+
+Let
+\[
+Y_i = \text{mpg}_i \quad \text{and} \quad X_i = \text{wt}_i
+\]
+
+We model miles per gallon using car weight:
+
+\[
+Y_i = \beta_0 + \beta_1 X_i + \varepsilon_i,
+\qquad \varepsilon_i \sim N(0,\sigma^2)
+\]
+
+In Bayesian linear regression, we place prior distributions on the unknown parameters:
+
+\[
+\beta_0 \sim N(0,100^2), 
+\qquad 
+\beta_1 \sim N(0,100^2)
+\]
+
+After observing the data, the priors are updated into posterior distributions:
+
+\[
+\text{Posterior} \propto \text{Likelihood} \times \text{Prior}
+\]
+
+
+# Fitting the Model in R
+
+We fit the Bayesian linear regression model using our `bayes_lm()` function.
+
+```{r, echo=TRUE}
+data(mtcars)
+
+# Apply our bayes_lm() function
+fit_bayes <- bayes_lm(
+  X = mtcars["wt"],
+  y = mtcars$mpg,
+  tau2 = 10000
+)
+
+fit_bayes$coefficients
+```
+
+The posterior estimates show a negative relationship between weight and fuel efficiency.
+
+
+# Plotting the Results
+
+
+```{r, echo=TRUE, eval=FALSE}
+plot(mtcars$wt, mtcars$mpg,
+     pch = 20,
+     xlab = "Weight (1000 lbs)",
+     ylab = "Miles per Gallon",
+     main = "Bayesian Linear Regression: mpg vs wt")
+
+abline(a = fit_bayes$coefficients["Intercept", "Estimate"],
+       b = fit_bayes$coefficients["wt", "Estimate"],
+       col = "red",
+       lwd = 2)
+```
+
+
+# Fitted Relationship
+
+```{r, echo=FALSE, fig.width=7, fig.height=4}
+plot(mtcars$wt, mtcars$mpg,
+     pch = 20,
+     xlab = "Weight (1000 lbs)",
+     ylab = "Miles per Gallon",
+     main = "Bayesian Linear Regression: mpg vs wt")
+
+abline(a = fit_bayes$coefficients["Intercept", "Estimate"],
+       b = fit_bayes$coefficients["wt", "Estimate"],
+       col = "red",
+       lwd = 2)
+```
+
+The fitted line shows the estimated relationship between car weight and fuel efficiency.
+
+
+# Hollywood Movie Dataset
+
+- Contains the **most profitable movies** in Hollywood from 2007 to 2011 
+
+\scriptsize
+Link to dataset:  
+\url{https://drive.google.com/drive/folders/1eKR-EFmlfOKzH2XY9IZgSEo_zCN_6WFD?usp=drive_link}
+
+```{r, echo= FALSE,  message=FALSE, warning=FALSE}
+# Read in dataset (Set this to where you put the csv file)
+mov_dat <- read.csv("Most Profitable Hollywood Stories.csv")
+#View(mov_dat)
+
+dat_sum <- data.frame(Column = c("Audience.Score", "Rotten.Tomatoes", "Domestic.Gross", "Film", "Lead.Studio", "Story", "Genre", "Number.of.Theatres.in.US.Opening.Weekend", "Box.Office.Average.per.US.Opening.Weekend","Foreign.Gross", "Worldwide.Gross", "Budget", "Profitability", "Opening.Weekend", "Year"), Variable_Type = c("int", "int", "num", "chr", "chr", "chr", "chr", "int", "int", "chr", "num", "num", "chr", "num", "int"), Description = c("Percentage of viwers who liked the movie", "Rotten Tomatoes Score", "Total revenue generated by the movie in the US", "Film title", "Primary creator of the film", "Type of Story", "Film Category", "Number of theatres running the film during opening weekend", "Average revenue generated from opening weekend", "Total revenue outside US", "Total revenue in and outside US", "Cost to make film (millions)", "Ratio of worldwide revenue to budget", "Percent revenue from opening weekend", "Year the film was released"))
+library(kableExtra)
+```
+
+```{r, echo=FALSE}
+kable(dat_sum, booktabs = TRUE) %>%
+  kable_styling(font_size = 6, latex_options = "hold_position") %>%
+  column_spec(1, width = "4.5cm") %>%   # give MORE space to long names
+  column_spec(2, width = "1.8cm") %>%
+  column_spec(3, width = "6cm")
+```
+
+\normalsize
+
+
+# Performing Bayesian Linear Regression 
+
+```{r, echo=FALSE}
+# Read in dataset
+mov_dat <- read.csv("Most Profitable Hollywood Stories.csv")
+```
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE, comment = NA}
+# Cleaning
+library(dplyr)
+library(tidyr)
+mov_clean <- mov_dat %>% select(Audience.Score, Rotten.Tomatoes, Domestic.Gross) %>% drop_na()
+
+# Setting up matrices for inputs
+res <- as.matrix(mov_clean$Audience.Score)
+pred_mat <- as.matrix(mov_clean[, -1])
+
+mod_1 <- bayes_lm(pred_mat, res) 
+kable(round(mod_1$coefficients, 4)) %>% kable_styling(font_size = 12)
+```
+
+```{r,echo=FALSE}
+# Plotting 
+library(ggplot2)
+mean <- mod_1$coefficients["Rotten.Tomatoes", "Estimate"]
+sd   <- mod_1$coefficients["Rotten.Tomatoes", "Std_Error"]
+
+```
+
+
+# Posterior Distribution
+
+```{r, fig.align = 'center', echo=TRUE} 
+plot <- ggplot(data.frame(x = c(mean - 4*sd, mean + 4*sd)), aes(x = x)) +
+  stat_function(fun = dnorm, args = list(mean = mean, sd = sd), 
+                fill = "paleturquoise3", geom = "area", alpha = 0.5) +
+  geom_vline(xintercept = mean, linetype = "dotted") +
+  labs(title = "Posterior Distribution of Rotten Tomatoes Effect on Audience Score",
+       x = "Coefficient", y = "Density") +
+  theme_minimal()
+```
+
+
+# Posterior Distribution 
+
+```{r, fig.align = 'center', out.width = "70%", echo=FALSE}
+print(plot)
+```
+
+
+# Posterior Estimates
+
+```{r, echo=FALSE, message=FALSE, warning=FALSE}
+library(tidyverse)
+
+plot_data <- mod_1$coefficients %>%
+  rownames_to_column("Variable") %>%
+  filter(Variable != "Intercept") 
+```
+
+```{r, fig.align = 'center', out.width="75%", echo=TRUE} 
+plot2 <- ggplot(plot_data, aes(x = Variable, y = Estimate)) +
+  geom_point(size = 4, color = "lightseagreen") +
+  geom_errorbar(aes(ymin = Lower_95, ymax = Upper_95), width = 0.2, linewidth = 1) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "violetred1") +
+  labs(title = "Bayesian Posterior Estimates",
+       subtitle = "95% Credible Intervals",
+       y = "Effect on Audience Score") +
+  theme_minimal()
+```
+
+
+# Posterior Estimates 
+
+```{r, echo=FALSE, out.width="70%", fig.align="center"}
+print(plot2)
+```
+
+
+# Interpretation 
+
+To what extent does **Rotten Tomato** score and **Domestic Gross** predict an audience's enjoyment of a film?
+
+- Given that the posterior curve is narrow and tall, confidently certain of effect 
+- Rotten Tomato score is more of a significant predictor than revenue 
+- Both whiskers are above the dashed line 
+  - **95%** probability of positive effects 
+- Audiences prefer the opinion of movie critics rather than economic success 
+
+
+# Conclusion
+
+- Linear regression is used to quantify the relationship between two or more variables.
+
+- Classical regression estimates the unknown parameters by using a method called Ordinary Least Squares (OLS). 
+
+- Classical regression gives us a starting point, but its limitations are exactly what Bayesian regression was designed to overcome.
+
+- Bayesian regression uses prior belief or knowledge about the data to learn more about it and create more accurate predictions.
+
+
+- It is not susceptible to outliers, reducing the influence of noise  making it more stable than classical regression.
+
+
+# References
+
+\footnotesize
+
+Data Science: Linear Regression." Harvard Online Learning, President and Fellows of Harvard College, pll.harvard.edu/course/data-science-linear-regression. Accessed 27 Apr. 2026.
+
+Linear Regression." IBM Think, IBM, www.ibm.com/think/topics/linear-regression. Accessed 27 Apr. 2026.
+
+Bayesian Linear Regression." GeeksforGeeks, GeeksforGeeks, www.geeksforgeeks.org/machine-learning/implementation-of-bayesian-regression/. Accessed 27 Apr. 2026.
+
+Bayesian Statistics." IBM Think, IBM, www.ibm.com/think/topics/bayesian-statistics. Accessed 27 Apr. 2026.
+
+Bayesian Linear Regression." BowTied Raptor, Substack, bowtiedraptor.substack.com/p/bayesian-linear-regression. Accessed 27 Apr. 2026.
+
+Myers, Raymond H. Classical and Modern Regression with Applications. Virginia Tech, vtechworks.lib.vt.edu/server/api/core/bitstreams/0625f076-1c84-435a-84d8-7ef74e881c66/content. Accessed 27 Apr. 2026.
+
+Makin, Simon, and Charlotte Tate. "A Guide to Appropriate Use of Correlation Coefficient in Medical Research." PubMed Central, National Library of Medicine, pmc.ncbi.nlm.nih.gov/articles/PMC5384397/. Accessed 27 Apr. 2026.
+
+\normalsize
+
+
+# References
+
+\footnotesize
+
+Quantifying Uncertainty in Regression Models." Foundations in Data Science, Colorado State University, psy652.colostate.edu/modules/m12-uncertainty_for_regression_models.html. Accessed 27 Apr. 2026.
+
+Svetunkov, Ivan. "Regression Uncertainty." Open Forecasting, openforecast.org/adam/regression-uncertainty.html. Accessed 27 Apr. 2026.
+
+Brennan, John. "Disadvantages of Linear Regression." Sciencing, Leaf Group Media, www.sciencing.com/disadvantages-linear-regression-8562780/. Accessed 27 Apr. 2026.
+
+Clyde, Merlise, et al. “An Introduction to Bayesian Thinking.” Chapter 1 The Basics of Bayesian Statistics, statswithr.github.io/book/the-basics-of-bayesian-statistics.html. Accessed 27 Apr. 2026. 
+
+Introduction Bayesian Approach Estimation Model Comparison, 2018, www.colorado.edu/amath/sites/default/files/attached-files/bayes_linreg.pdf.
+
+\normalsize
+
+
+
+
